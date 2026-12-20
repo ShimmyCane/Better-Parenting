@@ -1,7 +1,8 @@
 // Better Parenting: filters, scenario cards, practice, my own scenarios, toolkit, stages, library, settings.
 // All page text is built with textContent (no innerHTML), so typed or pasted text can never run as code.
-var APP_VERSION = '0.1.0';
+var APP_VERSION = '0.2.0';
 var CHANGELOG = [
+  '0.2.0 (2026-12-20): manners and etiquette. New topic with 24 scenarios (168 in total), two skills (model, prompt, praise; rehearse before, talk after), learning plans for you and each stage, and a separate How to teach manners page with sources.',
   '0.1.0 (2026-11-16): first build. 144 scenarios in 16 topics and 3 stages, 18 skills, practice with self-rating, my own scenario with an AI prompt loop, watch and read list, one-minute pause, family sign-in.'
 ];
 
