@@ -31,6 +31,26 @@ Gathered by web search on 2026-11-16. Content in `data/` is paraphrased, not quo
 ## Videos (from search results; not watched)
 See `BP.library` in `data/core.js`. The source of each is its title as the search returned it. Check each once on a device and remove any that is wrong.
 
+## Manners and etiquette (added 2026-12-20)
+Gathered by web search on 2026-12-20. Scenarios, plans and teaching practices are paraphrased from these sources.
+
+| Used for | Source | Link |
+|---|---|---|
+| Children's etiquette by age bands (2 to 4, 5 to 7, 8 to 12, teens); table manners | Emily Post Institute | https://emilypost.com/training-and-services/childrens-etiquette-train-the-trainer · https://emilypost.com/advice/top-table-manners-for-kids |
+| Age-by-age manners guides (practical guidelines, not trials) | Parenting guides (My Little Moppet; Nav Parent) | https://www.mylittlemoppet.com/guide-to-good-manners-for-kids/ · https://www.navparent.com/post/how-to-teach-children-good-manners-by-age-without-nagging |
+| Model, prompt, praise; role play and social skills debriefing | Incredible Years parent programme, as summarised by LDOnline | https://www.ldonline.org/ld-topics/classroom-management/teaching-parents-teach-their-children-be-prosocial |
+| Rehearsal games (pretend restaurant) | Stepping Stones School | https://www.steppingstoneschool.com/blog/polite/ |
+| Praise and child conduct | Individual-participant meta-analysis of Incredible Years (PubMed 28696032) | https://pubmed.ncbi.nlm.nih.gov/28696032/ |
+| Praise and parenting techniques | Meta-analytic review of Incredible Years parent training (ScienceDirect) | https://www.sciencedirect.com/science/article/abs/pii/S0272735813000949 |
+| Praise tips | Parenting Science (secondary summary) | https://parentingscience.com/effects-of-praise/ |
+| Modelling helping in toddlers | Society for Research in Child Development (SRCD) news | https://www.srcd.org/news/modeling-prosocial-behavior-increases-helping-16-month-olds |
+| Parental warmth and consistent rules | Longitudinal study of 9 to 14-year-olds (PMC6817951) | https://www.ncbi.nlm.nih.gov/pmc/articles/PMC6817951/ |
+| Repair after a rupture | Becky Kennedy (already in the library) | https://www.ted.com/talks/becky_kennedy_the_single_most_important_parenting_strategy |
+
+Videos (found by search, not watched): "Why Good Manners Matter (and How to Teach Them)" https://www.youtube.com/watch?v=NHFqvif0enQ and "How Do I Teach My Child To Say Please and Thank You?" https://www.youtube.com/watch?v=RSUUB5rnW6Q
+
+Evidence in short: the strongest research is on praise (meta-analyses of parent training), modelling (SRCD, toddlers) and parental warmth with consistent rules. Manners-specific advice (age bands, one target at a time, thank-you habits, guest and phone manners) comes from practical guides and programme materials, not trials.
+
 ## Limits
 - This is general guidance for typical situations. It is not medical or psychological advice.
 - The scenarios were written from these frameworks, not copied from any one source, and have not been reviewed by a clinician.
