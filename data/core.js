@@ -103,7 +103,12 @@ BP.topics = [
     why: 'Your calm is the tool every other tool depends on. Patience is a body state, not a virtue: it runs out when you are tired, rushed or hungry.',
     now: ['Notice your signal: jaw, shoulders, volume.', 'Pause. Breathe out slowly, drop your voice, or step away for a minute if they are safe.', 'Come back and do the smallest next thing.'],
     say: 'I\'m getting frustrated. I\'m going to take a minute and then we\'ll sort this out.', avoid: 'Look what you made me do.', later: 'If you yelled, repair: say what happened, own it, say what you\'ll try next time. Then look at what drained you today.',
-    st: { K: 'They read your face and tone more than your words.', '12': 'They watch how you handle mistakes and copy it.', '35': 'They will call out your inconsistency. Own it and model repair.' } }
+    st: { K: 'They read your face and tone more than your words.', '12': 'They watch how you handle mistakes and copy it.', '35': 'They will call out your inconsistency. Own it and model repair.' } },
+  { id: 'manners', icon: '🍽️', name: 'Manners and etiquette', skills: ['mpp', 'rehearse', 'praise'],
+    why: 'Manners are a way of showing consideration for other people. Children learn them by copying adults, by rehearsing, and by hearing the reason, not by memorising a list of rules.',
+    now: ['Say the words yourself, clearly, in the moment (please, thank you, excuse me).', 'Prompt with a gentle hint, then wait a few seconds.', 'Praise the attempt straight away, with what they did.'],
+    say: 'Can I have one, please? Thank you. You asked and waited, so that was kind.', avoid: 'What\'s the magic word? / Why can\'t you ever do it right?', later: 'Rehearse the next event at home (a visit, a restaurant, a party). Afterwards, talk through what went well and what to try next.',
+    st: { K: 'Model it all day. Keep to one or two words at a time, and make the words a game.', '12': 'Explain the why once. Thank-you cards and apologies with a plan. Watch how they treat others.', '35': 'Ask what manners they think matter, and why. Practise adult moments: phone calls, ordering, disagreeing respectfully.' } }
 ];
 
 // Skills: the reusable moves. Each one comes from a named programme or researcher.
@@ -161,7 +166,13 @@ BP.skills = [
     ex: 'Coats belong on the hook. (later, one word) Coat.' },
   { id: 'truth', icon: '🕯️', name: 'Simple, true, enough', from: 'American Academy of Pediatrics, Child Mind Institute',
     how: ['Ask what they already know or what made them wonder.', 'Answer truthfully in one or two sentences, with real words.', 'Stop and let them ask the next question. They take what they are ready for.', 'Say you are glad they asked.'],
-    ex: 'What have you heard about it? ... That\'s partly right. Here\'s what happened.' }
+    ex: 'What have you heard about it? ... That\'s partly right. Here\'s what happened.' },
+  { id: 'mpp', icon: '🧭', name: 'Model, prompt, praise', from: 'Incredible Years parent programme (social coaching: modeling, prompting and praising social skills)',
+    how: ['Model it first: show the words and the action, out loud, many times in real life.', 'Prompt only when needed: a gentle hint ("What do we say?") or the first word, then wait a few seconds.', 'Praise the attempt straight away, with what they did: "You asked and waited. Thank you."', 'Fade the prompts over weeks as the habit takes hold.'],
+    ex: 'Can I have one... (pause) ... Yes! You asked and you waited. Here you go.' },
+  { id: 'rehearse', icon: '🎭', name: 'Rehearse before, talk after', from: 'Role play and social skills debriefing in parent training (LDOnline summary); pretend restaurant games (Stepping Stones School)',
+    how: ['Before a visit, a party or a restaurant, say the plan: who we will see, what we do, what we say.', 'Act it out at home, swapping roles so the child plays the adult.', 'Afterwards, talk it through: what happened, what worked, what to try next time.'],
+    ex: 'Pretend I\'m Grandma opening the door. What will you say first?' }
 ];
 
 // Watch and read. Video links were found by web search on 2026-11-16 and could not be opened from the build sandbox.
@@ -196,7 +207,16 @@ BP.library = [
   { k: 'r', t: 'AAP: The 5 Cs of media use, questions for school-age children', u: 'https://www.healthychildren.org/English/family-life/Media/Pages/Kids-and-Screen-Time-5-Cs-Questions-for-School-Age-Children.aspx', skills: ['media'], topics: ['screens'] },
   { k: 'r', t: 'AAP: How to use the 5 Cs of media guidance', u: 'https://healthychildren.org/English/family-life/Media/Pages/kids-and-screen-time-how-to-use-the-5-cs-of-media-guidance.aspx', skills: ['media'], topics: ['screens'] },
   { k: 'r', t: 'Harvard Center on the Developing Child: executive function activities by age', u: 'https://developingchild.harvard.edu/resources/activities-guide/', skills: ['scaffold'], topics: ['school', 'resp'] },
-  { k: 'r', t: 'Head Start: Connecting with your child during challenging moments', u: 'https://headstart.gov/publication/connecting-your-child-during-challenging-moments', skills: ['connect', 'pause'], topics: ['feel', 'you'] }
+  { k: 'r', t: 'Head Start: Connecting with your child during challenging moments', u: 'https://headstart.gov/publication/connecting-your-child-during-challenging-moments', skills: ['connect', 'pause'], topics: ['feel', 'you'] },
+  { k: 'v', t: 'Why Good Manners Matter (and How to Teach Them)', u: 'https://www.youtube.com/watch?v=NHFqvif0enQ', skills: ['mpp'], topics: ['manners'] },
+  { k: 'v', t: 'How Do I Teach My Child To Say "Please" and "Thank You?"', u: 'https://www.youtube.com/watch?v=RSUUB5rnW6Q', skills: ['mpp'], topics: ['manners'] },
+  { k: 'r', t: 'Emily Post Institute: children\'s etiquette training by age (train the trainer)', u: 'https://emilypost.com/training-and-services/childrens-etiquette-train-the-trainer', skills: ['rehearse'], topics: ['manners'] },
+  { k: 'r', t: 'Emily Post: top table manners for kids', u: 'https://emilypost.com/advice/top-table-manners-for-kids', skills: [], topics: ['manners'] },
+  { k: 'r', t: 'LDOnline: teaching parents to teach children to be prosocial (role play, social skills debriefing)', u: 'https://www.ldonline.org/ld-topics/classroom-management/teaching-parents-teach-their-children-be-prosocial', skills: ['mpp', 'rehearse'], topics: ['manners'] },
+  { k: 'r', t: 'Stepping Stones School: 7 simple ways to teach manners and etiquette', u: 'https://www.steppingstoneschool.com/blog/polite/', skills: ['rehearse'], topics: ['manners'] },
+  { k: 'r', t: 'Society for Research in Child Development: modeling helping helps 16-month-olds', u: 'https://www.srcd.org/news/modeling-prosocial-behavior-increases-helping-16-month-olds', skills: ['mpp'], topics: ['manners'] },
+  { k: 'r', t: 'Meta-analysis of Incredible Years parent training (praise, consequences, child conduct)', u: 'https://www.sciencedirect.com/science/article/abs/pii/S0272735813000949', skills: ['praise'], topics: ['manners', 'listen'] },
+  { k: 'r', t: 'Parenting Science: the effects of praise, with tips for using it wisely', u: 'https://parentingscience.com/effects-of-praise/', skills: ['praise'], topics: ['manners'] }
 ];
 
 BP.scenarios = [];
