@@ -1,6 +1,6 @@
 # Better Parenting — Schematic
 
-Status: 0.2.0 (headless-tested; not device-tested; family tables written, not yet applied)
+Status: 0.3.0 (headless-tested; not device-tested; family tables written, not yet applied)
 Track: A. Family play, used by a parent. It follows the family look and keeps everything secondary in ⚙️, but it carries more words than a child's game because the reader is an adult.
 
 ## Purpose
@@ -21,7 +21,7 @@ A place for a parent to practise and refresh parenting skills for children from 
 - **Stages** (3): Kindergarten, Grades 1 to 2, Grades 3 to 5. Each has what is changing, what they need, what is hard, and the parent's shift. A grade maps to one stage.
 - **Topics** (17): big feelings, listening, mornings, bedtime, school, friends, siblings, screens, worries, honesty, responsibility, body/food/safety, hard news, out and about, confidence, you the parent, manners and etiquette (added in 0.2.0). Each has a general plan and one note per stage.
 - **Skills** (20): each from a named source (emotion coaching, Plan B, labeled praise, SPACE, growth mindset, the 5 Cs, repair, the parent pause, model-prompt-praise, rehearse before and talk after).
-- **Scenarios** (168; 24 manners in `data/scenarios_4.js`): title, stages, topic, situation, what is going on, three steps for the moment, what to say, what to avoid, what to do later, skills.
+- **Scenarios** (177; 24 manners in `data/scenarios_4.js`, 9 family routines in `data/scenarios_5.js`): title, stages, topic, situation, what is going on, three steps for the moment, what to say, what to avoid, what to do later, skills.
 - **Library** (40 links): videos and articles tied to skills and topics, plus a YouTube search link per scenario, skill and topic.
 - **Learning plans** (`data/manners.js`): "Start with you" for the parent (4 weeks), then one 6-week plan per stage. Each step names scenarios to practise and how to tell it is working.
 - **Teaching highlights** (`data/manners.js`, shown on `teaching.html`): 11 practices with the reason, what to do, what to avoid and sources.
