@@ -1,7 +1,8 @@
 // Better Parenting: filters, scenario cards, practice, my own scenarios, toolkit, stages, library, settings.
 // All page text is built with textContent (no innerHTML), so typed or pasted text can never run as code.
-var APP_VERSION = '0.3.1';
+var APP_VERSION = '0.4.0';
 var CHANGELOG = [
+  '0.4.0 (2027-01-01): sync is safer (a server or connection problem no longer signs you out; more than 1,000 saved rows are all read), a half-typed practice answer survives a sync, and a stray backslash on the manners page is gone.',
   '0.3.1 (2027-01-01): a See more projects link in ⚙️.',
   '0.3.0 (2026-12-20): family routines. Nine new scenarios (177 in total): sitting down to eat, table talk, car rides, rough play and body space, a family stop word for anger, own worlds for each child, and a weekly game night.',
   '0.2.0 (2026-12-20): manners and etiquette. New topic with 24 scenarios (168 in total), two skills (model, prompt, praise; rehearse before, talk after), learning plans for you and each stage, and a separate How to teach manners page with sources.',
@@ -229,6 +230,8 @@ window.addEventListener('unhandledrejection', function (e) { logError('Unhandled
     pool.forEach(function (sc) { var p = lastPractice(sc.id); if (p) { done++; if (dueIn(p) <= 0) due++; } });
     $('practiceStats').textContent = 'Practised ' + done + ' of ' + pool.length + ' in this filter' + (due ? ' · ' + due + ' due again' : '') + '. Answer first, then compare.';
     $('practiceCount').textContent = practice.length;
+    var typed = $('practiceText');
+    if (typed && pr) pr.draft = { sid: typed.parentNode.dataset.sid, text: typed.value };   // a redraw must not lose a half-typed answer
     var area = $('practiceArea'); area.textContent = '';
     if (!pr) {
       area.appendChild(h('button', { class: 'btn go', type: 'button', id: 'practiceStart', disabled: !pool.length, onclick: function () { startPractice(); } },
@@ -247,7 +250,9 @@ window.addEventListener('unhandledrejection', function (e) { logError('Unhandled
       h('h3', null, sc.t)
     ].concat(scenarioBody(sc, { situationOnly: true })));
     if (!pr.revealed) {
-      card.appendChild(h('textarea', { id: 'practiceText', rows: '3', placeholder: 'What would you do first? What exact words would you say? (optional, stays private)' }));
+      var answer = h('textarea', { id: 'practiceText', rows: '3', placeholder: 'What would you do first? What exact words would you say? (optional, stays private)' });
+      if (pr.draft && pr.draft.sid === sc.id) answer.value = pr.draft.text;
+      card.appendChild(answer);
       card.appendChild(h('div', { class: 'row', style: 'margin-top:10px' }, [
         h('button', { class: 'btn go', type: 'button', id: 'practiceReveal', onclick: function () { pr.text = $('practiceText').value.trim(); pr.revealed = true; renderPractice(); } }, '👀 Compare with the coach'),
         h('button', { class: 'btn small', type: 'button', onclick: function () { pr.i++; pr.revealed = false; renderPractice(); } }, 'Skip')
@@ -513,7 +518,8 @@ window.addEventListener('unhandledrejection', function (e) { logError('Unhandled
     merge: function (remoteOwn, remotePractice) {
       (remoteOwn || []).forEach(function (r) {
         var mine = byId(own, r.id);
-        if (!mine) own.push(r); else if ((r.updated || '') > (mine.updated || '')) { Object.keys(mine).forEach(function (k) { delete mine[k]; }); Object.assign(mine, r); }
+        // Times are compared as times: the database writes +00:00 where this page writes Z.
+        if (!mine) own.push(r); else if ((Date.parse(r.updated) || 0) > (Date.parse(mine.updated) || 0)) { Object.keys(mine).forEach(function (k) { delete mine[k]; }); Object.assign(mine, r); }
       });
       (remotePractice || []).forEach(function (r) { if (!byId(practice, r.id)) practice.push(r); });
       save('bp.own', own); save('bp.practice', practice); renderAll();

@@ -26,18 +26,40 @@
   function newSession(j, email) {
     return { access_token: j.access_token, refresh_token: j.refresh_token, expires_at: Date.now() + j.expires_in * 1000, email: email };
   }
-  async function refresh() {
-    var res = await fetch(DB.url + '/auth/v1/token?grant_type=refresh_token', {
-      method: 'POST',
-      headers: { apikey: DB.key, 'Content-Type': 'application/json' },
-      body: JSON.stringify({ refresh_token: session.refresh_token }),
-    });
-    var j = await res.json();
-    if (!res.ok) { signOut(); throw new Error('The sign-in has expired. Please sign in again.'); }
-    saveSession(newSession(j, session.email));
+  // Another tab may have refreshed already (the refresh token changes each time), so take the stored session first.
+  function adoptStored() {
+    try {
+      var s = JSON.parse(localStorage.getItem(SESSION_KEY) || 'null');
+      if (s && session && s.access_token !== session.access_token && s.expires_at >= session.expires_at) session = s;
+    } catch (e) { /* storage blocked: keep the one in memory */ }
+  }
+  // One refresh at a time: requests that fail together share it.
+  var refreshing = null;
+  function refresh() {
+    if (!refreshing) refreshing = doRefresh().finally(function () { refreshing = null; });
+    return refreshing;
+  }
+  // Only a rejected refresh token (400 or 401) signs out. A server error or a dropped connection keeps the sign-in for next time.
+  async function doRefresh() {
+    var used = session.refresh_token, email = session.email, t = withTimeout(8000);
+    try {
+      var res = await fetch(DB.url + '/auth/v1/token?grant_type=refresh_token', {
+        method: 'POST',
+        signal: t.signal,
+        headers: { apikey: DB.key, 'Content-Type': 'application/json' },
+        body: JSON.stringify({ refresh_token: used }),
+      });
+      var j = null;
+      try { j = await res.json(); } catch (e) { /* not JSON: treated as a failure below */ }
+      if (!session || session.refresh_token !== used) return;   // signed out or in again while waiting
+      if (res.status === 400 || res.status === 401) { signOut(); throw new Error('The sign-in has expired. Please sign in again.'); }
+      if (!res.ok || !j || !j.access_token) throw new Error('Could not renew the sign-in just now (HTTP ' + res.status + '). Still signed in; try again.');
+      saveSession(newSession(j, email));
+    } finally { t.done(); }
   }
   async function dbFetch(method, path, body, prefer, retried) {
     var t = withTimeout(8000);
+    var token = session ? session.access_token : null;
     try {
       var res = await fetch(DB.url + '/rest/v1/' + path, {
         method: method,
@@ -45,13 +67,18 @@
         headers: Object.assign({
           apikey: DB.key,
           'Content-Type': 'application/json',
-          Authorization: 'Bearer ' + (session ? session.access_token : DB.key),
+          Authorization: 'Bearer ' + (token || DB.key),
         }, prefer ? { Prefer: prefer } : {}),
         body: body === undefined ? undefined : JSON.stringify(body),
       });
-      if (res.status === 401 && session && !retried) { await refresh(); return dbFetch(method, path, body, prefer, true); }
+      if (res.status === 401 && session && !retried) {
+        adoptStored();
+        if (session.access_token === token) await refresh();   // otherwise it was renewed while this request was out
+        return dbFetch(method, path, body, prefer, true);
+      }
       var text = await res.text();
-      var data = text ? JSON.parse(text) : null;
+      var data = null;
+      try { data = text ? JSON.parse(text) : null; } catch (e) { if (res.ok) throw e; }   // an error page is reported by its status
       if (!res.ok) throw new Error((data && (data.message || data.msg || data.error_description)) || ('HTTP ' + res.status));
       return data;
     } finally { t.done(); }
@@ -100,17 +127,31 @@
   function pushPractice(list) { return post('bp_practice', (list || []).map(practiceRow), 'resolution=ignore-duplicates'); }
   function pushOwn(list) { return post('bp_scenarios', (list || []).map(ownRow), 'resolution=merge-duplicates'); }
 
+  // The API returns at most 1000 rows a request, so read page after page until one comes back empty.
+  async function pullAll(query) {
+    var all = [], page;
+    do {
+      page = await dbFetch('GET', query + '&limit=1000&offset=' + all.length) || [];
+      all = all.concat(page);
+    } while (page.length);
+    return all;
+  }
+
   async function sync() {
     if (!session || !window.BPApp) return;
     // Pull first, so a newer copy from another device is not overwritten by an older one here.
-    var remoteOwn = await dbFetch('GET', 'bp_scenarios?select=id,data,deleted,updated_at&order=updated_at.desc&limit=1000');
-    var remotePractice = await dbFetch('GET', 'bp_practice?select=id,scenario_id,rating,reflection,practiced_at&order=practiced_at.desc&limit=5000');
+    var remoteOwn = await pullAll('bp_scenarios?select=id,data,deleted,updated_at&order=updated_at.desc,id');
+    var remotePractice = await pullAll('bp_practice?select=id,scenario_id,rating,reflection,practiced_at&order=practiced_at.desc,id');
     BPApp.merge(
-      (remoteOwn || []).map(function (r) { return Object.assign({}, r.data, { id: r.id, own: true, deleted: !!r.deleted, updated: r.updated_at }); }),
-      (remotePractice || []).map(function (r) { return { id: r.id, sid: r.scenario_id, rating: r.rating, text: r.reflection || '', at: r.practiced_at }; })
+      remoteOwn.map(function (r) { return Object.assign({}, r.data, { id: r.id, own: true, deleted: !!r.deleted, updated: r.updated_at }); }),
+      remotePractice.map(function (r) { return { id: r.id, sid: r.scenario_id, rating: r.rating, text: r.reflection || '', at: r.practiced_at }; })
     );
     var d = BPApp.data();
-    await pushOwn(d.own); await pushPractice(d.practice);
+    // Send only the scenarios that are new or newer here: sending every one could overwrite an edit made elsewhere meanwhile.
+    var there = {};
+    remoteOwn.forEach(function (r) { there[r.id] = Date.parse(r.updated_at); });
+    await pushOwn(d.own.filter(function (o) { return !(o.id in there) || Date.parse(o.updated) > there[o.id]; }));
+    await pushPractice(d.practice);
     if (window.AppNotes) await pushNotes(AppNotes.all());
     render('Synced ' + new Date().toLocaleTimeString() + '.');
   }

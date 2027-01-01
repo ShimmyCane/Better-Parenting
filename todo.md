@@ -1,6 +1,7 @@
 # Better Parenting — to do
 
-- [ ] Family tables: run `supabase/test_001_bp.sql`, then `001_bp_family.sql`, then `verify_001_bp.sql` (not applied as of 2026-11-16).
+- [x] Family tables `bp_notes`, `bp_scenarios`, `bp_practice` are applied (read-only check, 2027-01-01: RLS on, no anon read).
+- [ ] Apply the corrected counts and code map in `CLAUDE.md` (`tests/counts.test.js` fails until then).
 - [ ] Sign in on a device with the family login and press Sync and Check database.
 - [ ] Open each video link once; remove any that is wrong or gone (including the two manners videos added 2026-12-20).
 - [ ] Device test on iPad and phone.
