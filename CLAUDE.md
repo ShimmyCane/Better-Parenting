@@ -1,6 +1,6 @@
 # Better Parenting — Claude Code pointer
 
-Purpose: a page for a parent to practise and refresh parenting skills for children from kindergarten to grade 5: 144 scenarios in 16 topics and 3 stages, 18 named skills, practice with self-rating, a scenario of your own with an AI prompt loop, and a watch and read list.
+Purpose: a page for a parent to practise and refresh parenting skills for children from kindergarten to grade 5: 177 scenarios in 17 topics and 3 stages, 20 named skills, practice with self-rating, a scenario of your own with an AI prompt loop, and a watch and read list.
 
 Track: A. Family play (the user is a parent, so cards carry more words than a child's game)
 
@@ -10,7 +10,7 @@ Track: A. Family play (the user is a parent, so cards carry more words than a ch
 - Shared conventions: root `CLAUDE.md` (public repo, privacy)
 
 How to run: open `index.html` (no server or build; classic scripts, works from a file).
-Code map: `data/core.js` (stages, topics, skills, library), `data/scenarios_1..3.js` (scenarios through `BP.S(...)`), `js/app.js` (everything on screen; `BPApp.info()` for tests), `js/notes.js`, `js/family.js` (sign-in and sync), `css/style.css`.
+Code map: `data/core.js` (stages, topics, skills, 40 library links), `data/scenarios_1..5.js` (scenarios through `BP.S(...)`), `data/manners.js` with `js/manners.js` (learning plans, and `teaching.html`), `tests/` (plain Node), `js/app.js` (everything on screen; `BPApp.info()` for tests), `js/notes.js`, `js/family.js` (sign-in and sync), `css/style.css`.
 
 Project rules:
 - Public repo. No children's names, ages, grades, school or family events in any file. The parent's grades, answers and own scenarios live on the device and in the family database only.
