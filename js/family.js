@@ -142,15 +142,25 @@
     // Pull first, so a newer copy from another device is not overwritten by an older one here.
     var remoteOwn = await pullAll('bp_scenarios?select=id,data,deleted,updated_at&order=updated_at.desc,id');
     var remotePractice = await pullAll('bp_practice?select=id,scenario_id,rating,reflection,practiced_at&order=practiced_at.desc,id');
+    // A "cleared" marker row records when the practice record was last cleared.
+    var isMarker = function (r) { return r.scenario_id === '__cleared__'; };
+    var markers = remotePractice.filter(isMarker);
+    var remoteCleared = markers.reduce(function (a, r) { return !a || Date.parse(r.practiced_at) > Date.parse(a) ? r.practiced_at : a; }, '');
+    remotePractice = remotePractice.filter(function (r) { return !isMarker(r); });
     BPApp.merge(
       remoteOwn.map(function (r) { return Object.assign({}, r.data, { id: r.id, own: true, deleted: !!r.deleted, updated: r.updated_at }); }),
-      remotePractice.map(function (r) { return { id: r.id, sid: r.scenario_id, rating: r.rating, text: r.reflection || '', at: r.practiced_at }; })
+      remotePractice.map(function (r) { return { id: r.id, sid: r.scenario_id, rating: r.rating, text: r.reflection || '', at: r.practiced_at }; }),
+      remoteCleared
     );
     var d = BPApp.data();
     // Send only the scenarios that are new or newer here: sending every one could overwrite an edit made elsewhere meanwhile.
     var there = {};
     remoteOwn.forEach(function (r) { there[r.id] = Date.parse(r.updated_at); });
     await pushOwn(d.own.filter(function (o) { return !(o.id in there) || Date.parse(o.updated) > there[o.id]; }));
+    if (d.clearedAt) {
+      await post('bp_practice', [{ id: 'cleared-' + Date.parse(d.clearedAt), scenario_id: '__cleared__', rating: 1, reflection: '', practiced_at: d.clearedAt }], 'resolution=ignore-duplicates');
+      await dbFetch('DELETE', 'bp_practice?scenario_id=neq.__cleared__&practiced_at=lte.' + encodeURIComponent(d.clearedAt));
+    }
     await pushPractice(d.practice);
     if (window.AppNotes) await pushNotes(AppNotes.all());
     render('Synced ' + new Date().toLocaleTimeString() + '.');
