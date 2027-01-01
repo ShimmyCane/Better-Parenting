@@ -31,6 +31,22 @@ function page(fetch, opts = {}) {
 const isToken = (u) => u.includes('/auth/v1/token');
 
 const tests = {
+  async 'a cleared practice record stays cleared and is removed from the database'() {
+    const calls = [];
+    const old = { id: 'p1', scenario_id: 's', rating: 2, reflection: '', practiced_at: '2026-01-01T00:00:00+00:00' };
+    const mark = { id: 'cleared-1', scenario_id: '__cleared__', rating: 1, reflection: '', practiced_at: '2026-06-01T00:00:00+00:00' };
+    let served = false;
+    const c = page(async (u, o) => {
+      calls.push([o.method, u, o.body]);
+      if (o.method === 'GET' && u.includes('bp_practice') && !served) { served = true; return reply(200, [mark, old]); }
+      return reply(200, []);
+    }, { app: true, store: { 'bp.session': JSON.stringify({ ...SESSION, expires_at: Date.now() + 1e7 }),
+      'bp.practice': JSON.stringify([{ id: 'p0', sid: 's', rating: 1, text: '', at: '2026-02-01T00:00:00Z' }]) } });
+    await c.Family.sync();
+    assert.strictEqual(c.BPApp.data().practice.length, 0);
+    assert.ok(calls.some(([m, u]) => m === 'DELETE' && u.includes('practiced_at=lte.')));
+    assert.ok(!calls.some(([m, u, b]) => m === 'POST' && u.includes('bp_practice') && /"id":"p[01]"/.test(b)));
+  },
   async 'a failed refresh keeps the sign-in unless the token is rejected'() {
     for (const [status, body] of [[500, { msg: 'boom' }], [502, '<html>bad gateway</html>'], [429, { msg: 'slow down' }], [200, '<html>wifi login</html>'], [0, null]]) {
       const c = page(async (u) => { if (!isToken(u)) return reply(401, {}); if (!status) throw new TypeError('offline'); return reply(status, body); });

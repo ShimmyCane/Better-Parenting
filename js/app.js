@@ -1,7 +1,8 @@
 // Better Parenting: filters, scenario cards, practice, my own scenarios, toolkit, stages, library, settings.
 // All page text is built with textContent (no innerHTML), so typed or pasted text can never run as code.
-var APP_VERSION = '0.4.0';
+var APP_VERSION = '0.5.0';
 var CHANGELOG = [
+  '0.5.0 (2027-01-01): clearing the practice record now clears it on every device and in the family database.',
   '0.4.0 (2027-01-01): sync is safer (a server or connection problem no longer signs you out; more than 1,000 saved rows are all read), a half-typed practice answer survives a sync, and a stray backslash on the manners page is gone.',
   '0.3.1 (2027-01-01): a See more projects link in ⚙️.',
   '0.3.0 (2026-12-20): family routines. Nine new scenarios (177 in total): sitting down to eat, table talk, car rides, rough play and body space, a family stop word for anger, own worlds for each child, and a weekly game night.',
@@ -43,6 +44,7 @@ window.addEventListener('unhandledrejection', function (e) { logError('Unhandled
   var settings = Object.assign({}, DEFAULTS, load('bp.settings', {}));
   var favs = load('bp.favs', []);
   var practice = load('bp.practice', []);   // { id, sid, rating 1..3, text, at }
+  var clearedAt = load('bp.cleared', '');    // practice up to this moment was cleared, on every device
   var own = load('bp.own', []);             // scenarios written here: { id, own:true, updated, deleted, ... }
   var view = { grade: load('bp.grade', 'all'), topic: '', q: '', favOnly: false, shown: 12 };
   var GRADES = ['K', '1', '2', '3', '4', '5'];
@@ -506,22 +508,27 @@ window.addEventListener('unhandledrejection', function (e) { logError('Unhandled
       });
     });
     $('resetPractice').addEventListener('click', function () {
-      if (!window.confirm('Clear the practice record on this device?')) return;
+      if (!window.confirm('Clear the practice record on all devices?')) return;
+      clearedAt = new Date().toISOString(); save('bp.cleared', clearedAt);
       practice = []; save('bp.practice', practice); pr = null; renderAll();
+      if (window.Family && Family.signedIn()) Family.sync().catch(function (e) { logError('The record is cleared here; the database will be cleared at the next sync', e); });
     });
   }
 
   // Used by family.js (sync) and by the headless tests.
   window.BPApp = {
     version: APP_VERSION, renderErrors: renderErrors, setStatus: setStatus, renderAll: function () { renderAll(); },
-    data: function () { return { own: own.slice(), practice: practice.slice() }; },
-    merge: function (remoteOwn, remotePractice) {
+    data: function () { return { own: own.slice(), practice: practice.slice(), clearedAt: clearedAt }; },
+    merge: function (remoteOwn, remotePractice, remoteClearedAt) {
+      if ((Date.parse(remoteClearedAt) || 0) > (Date.parse(clearedAt) || 0)) { clearedAt = remoteClearedAt; save('bp.cleared', clearedAt); }
+      var kept = function (p) { return !clearedAt || Date.parse(p.at) > Date.parse(clearedAt); };
+      practice = practice.filter(kept);
       (remoteOwn || []).forEach(function (r) {
         var mine = byId(own, r.id);
         // Times are compared as times: the database writes +00:00 where this page writes Z.
         if (!mine) own.push(r); else if ((Date.parse(r.updated) || 0) > (Date.parse(mine.updated) || 0)) { Object.keys(mine).forEach(function (k) { delete mine[k]; }); Object.assign(mine, r); }
       });
-      (remotePractice || []).forEach(function (r) { if (!byId(practice, r.id)) practice.push(r); });
+      (remotePractice || []).forEach(function (r) { if (kept(r) && !byId(practice, r.id)) practice.push(r); });
       save('bp.own', own); save('bp.practice', practice); renderAll();
     },
     info: function () { return { filtered: filtered().length, total: allScenarios().length, practice: practice.length, own: own.filter(function (o) { return !o.deleted; }).length, view: view, queue: pr ? pr.queue.map(function (s) { return s.id; }) : null }; },
